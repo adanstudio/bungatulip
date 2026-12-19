@@ -1,0 +1,558 @@
+:root {
+  --bg: #050505;
+  --petal-pink: #f67092;
+  --petal-deep: #ce1e56;
+  --petal-pale: #ffe6e2;
+  --ribbon-light: #ffb0b4;
+  --dedication: #ffeee0;
+  --dedication-sub: #ffc8c4;
+  --ray-color: rgba(255, 176, 104, 0.24);
+  --dust-color: #ffce82;
+  --line-color: rgba(255, 206, 172, 0.55);
+  --font-display: "Monotype Corsiva", "Gabriola", "Palatino Linotype", Georgia, serif;
+  --font-serif: Georgia, "Palatino Linotype", Garamond, "Book Antiqua", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: Consolas, "JetBrains Mono", "Courier New", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg);
+  color: var(--dedication);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Sunset volumetric rays echoing tulip_bouquet.py */
+.ambient-rays {
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    conic-gradient(
+      from 118deg at -2% -4%,
+      transparent 0deg,
+      rgba(255, 176, 104, 0.08) 7deg,
+      transparent 14deg,
+      rgba(255, 176, 104, 0.06) 22deg,
+      transparent 30deg,
+      rgba(255, 176, 104, 0.09) 39deg,
+      transparent 48deg,
+      rgba(255, 176, 104, 0.05) 56deg,
+      transparent 66deg,
+      transparent 360deg
+    );
+  filter: blur(18px);
+  opacity: 0.9;
+  animation: raysBreath 12s ease-in-out infinite alternate;
+  transition: opacity 0.9s ease;
+}
+
+.ambient-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 52% 48% at 50% 48%, rgba(246, 112, 146, 0.14), rgba(206, 30, 86, 0.04) 48%, transparent 75%),
+    radial-gradient(circle at 12% 8%, rgba(255, 176, 104, 0.12), transparent 46%);
+  transition: opacity 0.9s ease;
+}
+
+body.is-bouquet .ambient-rays,
+body.is-bouquet .ambient-glow {
+  opacity: 0.25;
+}
+
+#particle-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.9s ease;
+}
+
+body.is-bouquet #particle-canvas {
+  opacity: 0.15;
+}
+
+/* Shared screens */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s;
+}
+
+.screen.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* ---------- Stage 1: Intro screen ---------- */
+.intro-screen {
+  padding: 24px;
+}
+
+.intro-content {
+  width: 100%;
+  max-width: 540px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateY(10px) scale(0.985);
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+}
+
+.intro-screen.is-active .intro-content {
+  transform: translateY(0) scale(1);
+}
+
+.emblem {
+  position: relative;
+  width: 82px;
+  height: 98px;
+  margin-bottom: 18px;
+  display: grid;
+  place-items: center;
+  animation: floatGentle 5.5s ease-in-out infinite;
+}
+
+.emblem-halo {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(246, 112, 146, 0.34), rgba(255, 186, 128, 0.1) 46%, transparent 72%);
+  filter: blur(10px);
+  animation: haloPulse 4s ease-in-out infinite alternate;
+}
+
+.tulip-icon {
+  position: relative;
+  width: 72px;
+  height: 86px;
+  filter: drop-shadow(0 0 18px rgba(246, 112, 146, 0.45));
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 206, 172, 0.78);
+}
+
+.dedication-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 7.6vw, 4.35rem);
+  font-weight: 400;
+  line-height: 1.08;
+  color: var(--dedication);
+  text-shadow:
+    0 0 22px rgba(246, 112, 146, 0.62),
+    0 0 48px rgba(246, 112, 146, 0.28);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: min(260px, 68%);
+  margin: 16px 0 20px;
+}
+
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-color), transparent);
+}
+
+.divider-diamond {
+  width: 8px;
+  height: 8px;
+  background: var(--ribbon-light);
+  transform: rotate(45deg);
+  box-shadow: 0 0 12px rgba(255, 176, 180, 0.75);
+}
+
+.intro-message {
+  margin: 0 0 34px;
+  max-width: 430px;
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 2.5vw, 1.15rem);
+  line-height: 1.7;
+  color: rgba(255, 230, 226, 0.84);
+}
+
+.button-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.open-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 34px;
+  border: 1px solid rgba(255, 200, 196, 0.42);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(246, 112, 146, 0.92), rgba(206, 30, 86, 0.92));
+  color: #fff6f2;
+  font-family: var(--font-serif);
+  font-size: clamp(1.02rem, 2.6vw, 1.14rem);
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    0 10px 32px rgba(206, 30, 86, 0.42),
+    0 0 0 0 rgba(246, 112, 146, 0.45),
+    inset 0 1px 0 rgba(255, 238, 224, 0.48);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.28s ease;
+  animation: btnPulse 2.8s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.open-btn:hover {
+  transform: translateY(-3px) scale(1.03);
+  filter: brightness(1.08);
+  box-shadow:
+    0 16px 40px rgba(246, 112, 146, 0.56),
+    0 0 28px rgba(255, 186, 128, 0.3),
+    inset 0 1px 0 rgba(255, 246, 238, 0.65);
+}
+
+.open-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.open-btn:focus-visible {
+  outline: 2px solid var(--dust-color);
+  outline-offset: 4px;
+}
+
+.btn-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 244, 236, 0.32) 48%,
+    transparent 74%
+  );
+  transform: translateX(-120%);
+  animation: shimmerSweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.btn-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-arrow {
+  width: 19px;
+  height: 19px;
+  transition: transform 0.28s ease;
+}
+
+.open-btn:hover .btn-arrow {
+  transform: translateX(4px);
+}
+
+.hint-text {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 200, 196, 0.55);
+}
+
+.dedication-from {
+  margin: 34px 0 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--dedication-sub);
+  text-shadow: 0 0 18px rgba(255, 186, 128, 0.42);
+}
+
+/* ---------- Transition petal burst ---------- */
+.petal-burst {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.burst-petal {
+  position: fixed;
+  left: 0;
+  top: 0;
+  border-radius: 80% 18% 80% 18%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* ---------- Stage 2: Bouquet video screen ---------- */
+.bouquet-screen {
+  background: var(--bg);
+  flex-direction: column;
+}
+
+.video-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}
+
+.tulip-video {
+  width: auto;
+  height: 100%;
+  max-width: 100vw;
+  max-height: 100dvh;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+  display: block;
+  background: var(--bg);
+  opacity: 0;
+  transform: scale(0.975);
+  transition: opacity 0.9s ease, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bouquet-screen.is-active .tulip-video {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.video-loading {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(14, 10, 12, 0.72);
+  border: 1px solid rgba(255, 200, 196, 0.2);
+  color: rgba(255, 230, 226, 0.85);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.video-loading.is-visible {
+  opacity: 1;
+}
+
+.loader-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--petal-pink);
+  box-shadow: 0 0 12px var(--petal-pink);
+  animation: dotBlink 1s ease-in-out infinite alternate;
+}
+
+.video-error {
+  position: absolute;
+  max-width: 380px;
+  margin: 0 20px;
+  padding: 24px 26px;
+  border-radius: 18px;
+  background: rgba(18, 12, 14, 0.92);
+  border: 1px solid rgba(246, 112, 146, 0.35);
+  text-align: center;
+}
+
+.error-title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--dedication);
+}
+
+.error-sub {
+  margin: 0 0 18px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: rgba(255, 230, 226, 0.78);
+}
+
+.error-sub code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+/* Minimal floating controls */
+.controls-bar {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  right: max(18px, env(safe-area-inset-right));
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(12, 9, 10, 0.56);
+  border: 1px solid rgba(255, 206, 196, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0.42;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.bouquet-screen:hover .controls-bar,
+.controls-bar:hover,
+.controls-bar:focus-within,
+body.show-controls .controls-bar {
+  opacity: 1;
+}
+
+.control-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 232, 224, 0.9);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.control-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.control-btn:hover {
+  background: rgba(246, 112, 146, 0.24);
+  color: #fff6f2;
+}
+
+.control-btn:active {
+  transform: scale(0.96);
+}
+
+.control-btn:focus-visible {
+  outline: 2px solid var(--petal-pink);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .controls-bar {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    opacity: 0.78;
+    gap: 4px;
+    padding: 5px;
+  }
+
+  .control-btn {
+    padding: 8px 10px;
+    font-size: 0.74rem;
+  }
+}
+
+/* Animations */
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes haloPulse {
+  0% { transform: scale(0.92); opacity: 0.65; }
+  100% { transform: scale(1.1); opacity: 1; }
+}
+
+@keyframes raysBreath {
+  0% { transform: rotate(-1.5deg) scale(1); opacity: 0.7; }
+  100% { transform: rotate(2deg) scale(1.04); opacity: 1; }
+}
+
+@keyframes btnPulse {
+  0%, 100% {
+    box-shadow:
+      0 10px 32px rgba(206, 30, 86, 0.42),
+      0 0 0 0 rgba(246, 112, 146, 0.4),
+      inset 0 1px 0 rgba(255, 238, 224, 0.48);
+  }
+  50% {
+    box-shadow:
+      0 12px 36px rgba(246, 112, 146, 0.56),
+      0 0 0 11px rgba(246, 112, 146, 0),
+      inset 0 1px 0 rgba(255, 238, 224, 0.6);
+  }
+}
+
+@keyframes shimmerSweep {
+  0%, 55% { transform: translateX(-125%); }
+  100% { transform: translateX(130%); }
+}
+
+@keyframes dotBlink {
+  0% { opacity: 0.45; transform: scale(0.85); }
+  100% { opacity: 1; transform: scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-rays,
+  .emblem,
+  .emblem-halo,
+  .open-btn,
+  .btn-shimmer {
+    animation: none;
+  }
+}
